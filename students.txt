@@ -1,0 +1,9 @@
+# Student records: id|name|age|gender
+1001|Alex Santos|19|Male
+1002|Bea Reyes|20|Female
+1003|Carlo Mendoza|18|Male
+1004|Diana Cruz|21|Female
+1005|Ethan Garcia|19|Male
+1006|Faith Lopez|20|Female
+1007|Gabriel Flores|22|Male
+1008|Hannah Ramos|18|Female
