@@ -25,8 +25,7 @@ from pathlib import Path
 APP_NAME = "StudentRecordSystem"
 MAIN_CLASS = "StudentRecordSystem"
 SYSTEMS = {"Linux": "linux", "Windows": "windows"}
-CRAMP_NAMES = ("cramp_ascendingSort", "cramp_descendingSort", "cramp_search")
-
+CRAMP_NAMES = ("cramp_ascendingSort", "cramp_descendingSort", "cramp_linearSearch", "cramp_binarySearch")
 
 def find_tool(name: str) -> str:
     executable = name + (".exe" if os.name == "nt" else "")

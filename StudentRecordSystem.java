@@ -247,21 +247,20 @@ public class StudentRecordSystem {
         }
 
         /**
-         * Uses cramp_search via CLI arguments:
-         * cramp_search <linear|binary> <target> <csv_items>
+         * Uses cramp_linearSearch or cramp_binarySearch via CLI arguments:
+         * <cramp_linearSearch|cramp_binarySearch> <target> <csv_items>
          */
         static int searchViaCliArgs(List<String> items, String target, boolean binary)
                 throws IOException, InterruptedException {
             if (items.isEmpty()) return -1;
 
-            Path exe = resolveBinary("cramp_search");
+            Path exe = resolveBinary(binary ? "cramp_binarySearch" : "cramp_linearSearch");
             if (!Files.exists(exe)) {
                 throw new IOException("Missing CRAMP executable: " + exe);
             }
 
             ProcessBuilder pb = new ProcessBuilder(
                     exe.toString(),
-                    binary ? "binary" : "linear",
                     target,
                     String.join(",", items)
             );
@@ -282,6 +281,7 @@ public class StudentRecordSystem {
             return Integer.parseInt(stdout);
         }
     }
+
 
     // terminal UI renderer
     static class Tui {

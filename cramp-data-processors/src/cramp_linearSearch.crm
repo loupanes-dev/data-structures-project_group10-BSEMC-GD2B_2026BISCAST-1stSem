@@ -1,0 +1,119 @@
+import $std/alloc
+import $std/vec
+
+extern fn write(fd: i32, buf: *u8, count: u64) -> i64
+
+fn trim(s: str) -> str {
+    let mut start: u64 = 0
+    let mut end := s.len
+    unsafe {
+        while start < end {
+            let c := (s.ptr + start)@
+            if c == 32 || c == 9 || c == 10 || c == 13 { start += 1 } else { break }
+        }
+        while end > start {
+            let c := (s.ptr + (end - 1))@
+            if c == 32 || c == 9 || c == 10 || c == 13 { end -= 1 } else { break }
+        }
+        return str_from_raw(s.ptr + start, end - start)
+    }
+}
+
+fn to_lower(c: u8) -> u8 {
+    if c >= 65 && c <= 90 { return c + 32 }
+    return c
+}
+
+fn str_ieq(a: str, b: str) -> bool {
+    if a.len != b.len { return false }
+    unsafe {
+        for i in 0..a.len {
+            if to_lower((a.ptr + i)@) != to_lower((b.ptr + i)@) {
+                return false
+            }
+        }
+    }
+    return true
+}
+
+fn write_i64(val: i64, arena: *Arena) {
+    let buf := alloc_bytes(32, arena)
+    if buf == null { return }
+    let mut n := val
+    let mut p: u64 = 0
+    unsafe {
+        if n == 0 {
+            (buf + 0)@ = 48
+            write(1, buf, 1)
+            return
+        }
+        if n < 0 {
+            (buf + p)@ = 45
+            p += 1
+            n = -n
+        }
+        let start := p
+        while n > 0 {
+            (buf + p)@ = 48 + ((n % 10) as u8)
+            p += 1
+            n /= 10
+        }
+        let mut l := start
+        let mut r := p - 1
+        while l < r {
+            let tmp := (buf + l)@
+            (buf + l)@ = (buf + r)@
+            (buf + r)@ = tmp
+            l += 1
+            r -= 1
+        }
+        write(1, buf, p)
+    }
+}
+
+fn linear_search(v: *Vec<str>, target: str) -> i64 {
+    let n := vec_len<str>(v)
+    for i in 0..n {
+        if str_ieq(vec_get<str>(v, i), target) {
+            return i as i64
+        }
+    }
+    return -1
+}
+
+fn main(args: []str) -> i32 {
+    // Expects: args[0] = target, args[1] = "a,b,c"
+    if args.len < 2 { return 1 }
+
+    let target := trim(args[0])
+    let csv := args[1]
+
+    let arena := new_arena(1024 * 1024)
+    if arena == null { return 2 }
+    defer free_arena(arena)
+
+    let items := vec_new<str>(arena, 64)
+    if items == null { return 3 }
+
+    let mut start: u64 = 0
+    let mut i: u64 = 0
+    unsafe {
+        while i <= csv.len {
+            let at_end := i == csv.len
+            let is_comma := !at_end && (csv.ptr + i)@ == 44
+            if at_end || is_comma {
+                let tok := trim(str_from_raw(csv.ptr + start, i - start))
+                if tok.len > 0 {
+                    vec_push<str>(items, tok, arena)
+                }
+                start = i + 1
+            }
+            i += 1
+        }
+    }
+
+    let idx := linear_search(items, target)
+    write_i64(idx, arena)
+    return 0
+}
+
