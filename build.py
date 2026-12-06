@@ -101,15 +101,22 @@ def main() -> int:
         run([javac, "-encoding", "UTF-8", "-d", str(classes), str(source)])
         run([jar, "--create", "--file", str(jar_file), "--main-class", MAIN_CLASS, "-C", str(classes), "."])
 
+        if (output / APP_NAME).exists():
+            shutil.rmtree(output / APP_NAME)
+        if (output / APP_NAME).exists():
+            shutil.rmtree(output / APP_NAME)
         if app_image.exists() or app_image.is_symlink():
             shutil.rmtree(app_image) if app_image.is_dir() and not app_image.is_symlink() else app_image.unlink()
         run([jpackage, "--type", "app-image", "--name", APP_NAME,
              "--input", str(input_dir), "--main-jar", jar_file.name,
-             "--main-class", MAIN_CLASS, "--dest", str(output)])
+             "--main-class", MAIN_CLASS, "--dest", str(output),
+             "--java-options", "-Dfile.encoding=UTF-8",
+             "--java-options", "-Dsun.stdout.encoding=UTF-8",
+             *(["--win-console"] if os.name == "nt" else [])])
         (output / APP_NAME).rename(app_image)
 
     native_name = APP_NAME + (".exe" if os.name == "nt" else "")
-    native_launcher = app_image / "bin" / native_name
+    native_launcher = (app_image / native_name) if os.name == "nt" else (app_image / "bin" / native_name)
     if not native_launcher.is_file():
         raise SystemExit(f"jpackage did not create expected launcher: {native_launcher}")
 
@@ -118,8 +125,8 @@ def main() -> int:
     # in runtime/bin as required by the app-image layout.
     if os.name == "nt":
         (output / f"{APP_NAME}.bat").write_text(
-            "@echo off\r\ncd /d \"%~dp0\"\r\n"
-            f'call "runtime\\bin\\{native_name}" %*\r\n', encoding="utf-8")
+            "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n"
+            f'call "runtime\\{native_name}" %*\r\n', encoding="utf-8")
     else:
         root_launcher = output / APP_NAME
         if root_launcher.exists() or root_launcher.is_symlink():
