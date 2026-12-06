@@ -448,7 +448,7 @@ public class StudentRecordSystem {
 
     public static void main(String[] args) {
         if (System.getProperty("os.name").toLowerCase().contains("win")) {
-            try { new ProcessBuilder("cmd.exe", "/c", "chcp", "65001").redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor(); } catch (Exception ignored) {}
+            try { new ProcessBuilder("cmd.exe", "/c", "chcp", "65001").inheritIO().start().waitFor(); System.out.print("\u001B[2J\u001B[H"); } catch (Exception ignored) {}
         }
         System.setOut(new java.io.PrintStream(System.out, true, java.nio.charset.StandardCharsets.UTF_8));
         System.setErr(new java.io.PrintStream(System.err, true, java.nio.charset.StandardCharsets.UTF_8));
