@@ -198,7 +198,9 @@ public class StudentRecordSystem {
 
         private static Path resolveBinary(String baseName) {
             String fileName = IS_WINDOWS ? baseName + ".exe" : baseName;
-            return Path.of(BIN_FOLDER, fileName).toAbsolutePath();
+            Path local = Path.of(BIN_FOLDER, fileName);
+            if (Files.exists(local)) return local.toAbsolutePath();
+            return Path.of("..", BIN_FOLDER, fileName).toAbsolutePath().normalize();
         }
 
 
@@ -445,6 +447,9 @@ public class StudentRecordSystem {
     private final Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
+        if (System.getProperty("os.name").toLowerCase().contains("win")) {
+            try { new ProcessBuilder("cmd.exe", "/c", "chcp", "65001").redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor(); } catch (Exception ignored) {}
+        }
         System.setOut(new java.io.PrintStream(System.out, true, java.nio.charset.StandardCharsets.UTF_8));
         System.setErr(new java.io.PrintStream(System.err, true, java.nio.charset.StandardCharsets.UTF_8));
         new StudentRecordSystem().run();
@@ -537,7 +542,7 @@ public class StudentRecordSystem {
     }
 
     private void loadStudentsFromFile(String fileName) {
-        Path path = Path.of(fileName);
+        Path path = Files.exists(Path.of(fileName)) ? Path.of(fileName) : Path.of("..", fileName);
         if (!Files.exists(path)) {
             Tui.err("File not found: " + fileName);
             return;
