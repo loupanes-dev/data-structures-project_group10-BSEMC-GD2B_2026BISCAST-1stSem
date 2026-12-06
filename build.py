@@ -101,8 +101,11 @@ def main() -> int:
         run([javac, "-encoding", "UTF-8", "-d", str(classes), str(source)])
         run([jar, "--create", "--file", str(jar_file), "--main-class", MAIN_CLASS, "-C", str(classes), "."])
 
-        if (output / APP_NAME).exists():
-            shutil.rmtree(output / APP_NAME)
+        target_entry = output / APP_NAME
+        if target_entry.is_symlink():
+            target_entry.unlink()
+        elif target_entry.exists():
+            shutil.rmtree(target_entry)
         if (output / APP_NAME).exists():
             shutil.rmtree(output / APP_NAME)
         if app_image.exists() or app_image.is_symlink():
