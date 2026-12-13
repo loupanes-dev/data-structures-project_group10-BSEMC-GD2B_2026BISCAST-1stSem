@@ -1,0 +1,6 @@
+<?xml version="1.0" ?>
+<jpackage-state version="27.0.1.1" platform="linux">
+  <app-version>1.0</app-version>
+  <main-launcher name="StudentRecordSystem">
+    <description>StudentRecordSystem</description>
+  </main-launcher></jpackage-state>

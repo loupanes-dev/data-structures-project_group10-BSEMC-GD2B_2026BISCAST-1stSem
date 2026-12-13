@@ -1,0 +1,11 @@
+# Student records: id|name|age|gender
+1001|Jhay Rose Bermejo|125|Male
+1002|John Laurence Aven|82|Female
+1003|Karl Marina|18|Male
+1004|Louie Pagtalunan|91|Female
+1005|Marianne Revera|19|Male
+1006|Nina Forbartz|20|Female
+1007|O giliw ko|22|Male
+1008|Palaman Tinapay|18|Male
+1009|Queen Reyna|21| Female
+1010|Rosaline Esllera|45|Female
